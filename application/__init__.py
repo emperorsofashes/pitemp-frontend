@@ -210,6 +210,12 @@ def create_flask_app() -> Flask:
     # Register blueprints to add routes to the app
     app.register_blueprint(HTML_BLUEPRINT)
 
+    # Add HSTS header for all responses
+    @app.after_request
+    def add_hsts_header(response):
+        response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
+        return response
+
     # Add before_request hook for automatic write protection
     @app.before_request
     def require_auth_for_writes():
