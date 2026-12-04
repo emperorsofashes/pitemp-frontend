@@ -60,6 +60,7 @@ class R2Storage:
                 Key=key,
                 Body=data,
                 ContentType=content_type,
+                CacheControl="public, max-age=31536000, immutable",
             )
             LOG.info(f"Successfully uploaded R2 object: {key} ({len(data)} bytes)")
             return True
