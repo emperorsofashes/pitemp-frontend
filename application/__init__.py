@@ -210,6 +210,15 @@ def create_flask_app() -> Flask:
     # Register blueprints to add routes to the app
     app.register_blueprint(HTML_BLUEPRINT)
 
+    # Add cache headers for static assets
+    @app.after_request
+    def cache_static_assets(response):
+        if request.path == "/static/bootstrap.4.6.2.min.css":
+            response.headers["Cache-Control"] = (
+                "public, max-age=31536000, immutable"
+            )
+        return response
+
     # Add before_request hook for automatic write protection
     @app.before_request
     def require_auth_for_writes():
