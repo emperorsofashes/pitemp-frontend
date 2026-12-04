@@ -74,7 +74,7 @@
                 <td class="text-center" style="vertical-align: middle;">
                     <a href="/books/{{ book.id }}">
                         {% if book.has_cover %}
-                            <img src="{{ book.thumb_url }}" alt="{{ book.title }} thumbnail" class="rounded" style="max-height: 200px; max-width: 150px; object-fit: contain;" loading="lazy">
+                            <img src="{{ book.thumb_url }}" alt="{{ book.title }} thumbnail" class="rounded" style="max-height: 200px; max-width: 150px; object-fit: contain;" width="133" height="200" loading="lazy">
                         {% endif %}
                     </a>
                 </td>
@@ -234,7 +234,7 @@ function createBookRow(book) {
     }
     
     const coverHtml = book.has_cover 
-        ? `<img src="${book.thumb_url}" alt="${book.title} thumbnail" class="rounded" style="max-height: 200px; max-width: 150px; object-fit: contain;" loading="lazy">`
+        ? `<img src="${book.thumb_url}" alt="${book.title} thumbnail" class="rounded" style="max-height: 200px; max-width: 150px; object-fit: contain;" width="133" height="200" loading="lazy">`
         : '';
     
     const editMode = document.querySelector('a[href="/books"]') !== null;

@@ -29,7 +29,7 @@
             <div class="row align-items-center">
                 <div class="col-md-3 col-sm-4 text-center mb-3 mb-md-0" id="cover-preview-container">
                     {% if book.has_cover %}
-                        <img src="{{ book.thumb_url }}" alt="{{ book.title }} Cover" class="img-fluid rounded border border-secondary shadow-sm" style="max-height: 220px; object-fit: contain;" id="cover-preview" onload="this.dataset.loaded='true'">
+                        <img src="{{ book.thumb_url }}" alt="{{ book.title }} Cover" class="img-fluid rounded border border-secondary shadow-sm" style="max-height: 220px; object-fit: contain;" width="147" height="220" id="cover-preview" onload="this.dataset.loaded='true'">
                     {% else %}
                         <div id="cover-placeholder" class="d-flex align-items-center justify-content-center" style="height: 220px; background-color: #333; border-radius: 8px;">
                             <div style="font-size: 60px; color: #666;">?</div>

@@ -110,7 +110,7 @@
         <div class="col-md-4 mb-4 text-center">
             <div class="card bg-dark text-white p-2" style="min-height: 500px;">
                 {% if book.has_cover %}
-                    <img src="{{ book.cover_url }}" alt="{{ book.title }} Cover" class="img-fluid rounded shadow clickable-image" style="max-height: 500px; object-fit: contain;" onclick="openModal('{{ book.cover_url }}')">
+                    <img src="{{ book.cover_url }}" alt="{{ book.title }} Cover" class="img-fluid rounded shadow clickable-image" style="max-height: 500px; object-fit: contain;" width="333" height="500" onclick="openModal('{{ book.cover_url }}')">
                 {% else %}
                     <div id="cover-placeholder" class="d-flex align-items-center justify-content-center" style="height: 500px; background-color: #333; border-radius: 8px;">
                         <div style="font-size: 150px; color: #666;">?</div>
