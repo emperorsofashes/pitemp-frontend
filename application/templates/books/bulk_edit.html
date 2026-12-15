@@ -57,6 +57,7 @@
                 <th>Author(s)</th>
                 <th>Date Published</th>
                 <th>Page Count</th>
+                <th>Purchase Price</th>
                 <th>Date Added</th>
                 <th>ISBN</th>
                 <th>OCLC</th>
@@ -65,7 +66,7 @@
         </thead>
         <tbody id="books-body">
             {% for book in books %}
-            <tr data-book-id="{{ book.id }}" data-title="{{ book.title }}" data-authors="{{ book.authors|join(', ') if book.authors else '' }}" data-date-published="{{ book.date_published.strftime('%Y-%m-%d') if book.date_published else '' }}" data-page-count="{{ book.page_count or 0 }}" data-date-added="{{ book.date_added.isoformat() if book.date_added else '' }}" data-isbn="{{ book.isbn or '' }}" data-oclc="{{ book.oclc_number or '' }}">
+            <tr data-book-id="{{ book.id }}" data-title="{{ book.title }}" data-authors="{{ book.authors|join(', ') if book.authors else '' }}" data-date-published="{{ book.date_published.strftime('%Y-%m-%d') if book.date_published else '' }}" data-page-count="{{ book.page_count or 0 }}" data-purchase-price="{{ book.purchase_price if book.purchase_price is not none else '' }}" data-date-added="{{ book.date_added.isoformat() if book.date_added else '' }}" data-isbn="{{ book.isbn or '' }}" data-oclc="{{ book.oclc_number or '' }}">
                 <td class="text-center" style="vertical-align: middle;">
                     <a href="/books/{{ book.id }}">
                         {% if book.has_cover %}
@@ -77,6 +78,7 @@
                 <td class="editable-cell" data-field="authors">{{ book.authors|join(', ') if book.authors else '' }}</td>
                 <td class="editable-cell" data-field="date_published">{{ book.date_published.strftime('%Y-%m-%d') if book.date_published else '' }}</td>
                 <td class="editable-cell" data-field="page_count">{{ book.page_count if book.page_count else '' }}</td>
+                <td class="editable-cell" data-field="purchase_price">{{ book.purchase_price if book.purchase_price is not none else '' }}</td>
                 <td>{{ book.date_added.strftime('%Y-%m-%d') if book.date_added else '—' }}</td>
                 <td class="editable-cell" data-field="isbn">
                     {% if book.isbn %}
@@ -184,6 +186,7 @@ function createBookRow(book) {
     const datePublished = book.date_published ? new Date(book.date_published).toISOString().split('T')[0] : '';
     const dateAdded = book.date_added ? new Date(book.date_added).toISOString().split('T')[0] : '';
     const pageCount = book.page_count || '';
+    const purchasePrice = book.purchase_price != null ? book.purchase_price : '';
     
     const authors = book.authors && book.authors.length ? book.authors.join(', ') : '';
     
@@ -196,7 +199,7 @@ function createBookRow(book) {
         : '';
     
     return `
-        <tr data-book-id="${book.id}" data-title="${book.title}" data-authors="${authors}" data-date-published="${datePublished}" data-page-count="${book.page_count || 0}" data-date-added="${dateAdded}" data-isbn="${book.isbn || ''}" data-oclc="${book.oclc_number || ''}">
+        <tr data-book-id="${book.id}" data-title="${book.title}" data-authors="${authors}" data-date-published="${datePublished}" data-page-count="${book.page_count || 0}" data-purchase-price="${book.purchase_price != null ? book.purchase_price : ''}" data-date-added="${dateAdded}" data-isbn="${book.isbn || ''}" data-oclc="${book.oclc_number || ''}">
             <td class="text-center" style="vertical-align: middle;">
                 <a href="/books/${book.id}">
                     ${coverHtml}
@@ -206,6 +209,7 @@ function createBookRow(book) {
             <td class="editable-cell" data-field="authors">${authors}</td>
             <td class="editable-cell" data-field="date_published">${datePublished}</td>
             <td class="editable-cell" data-field="page_count">${pageCount}</td>
+            <td class="editable-cell" data-field="purchase_price">${purchasePrice}</td>
             <td>${dateAdded}</td>
             <td class="editable-cell" data-field="isbn">
                 ${isbnHtml}
@@ -439,7 +443,8 @@ document.addEventListener('blur', function(e) {
     const newValue = cell.textContent.trim();
 
     // Don't save if value hasn't changed
-    const originalValue = cell.closest('tr').dataset[field === 'oclc_number' ? 'oclc' : field];
+    const datasetField = field === 'oclc_number' ? 'oclc' : (field === 'purchase_price' ? 'purchasePrice' : field);
+    const originalValue = cell.closest('tr').dataset[datasetField];
     if (newValue === originalValue || (newValue === '' && !originalValue)) return;
 
     saveField(bookId, field, newValue, cell);
@@ -486,7 +491,7 @@ function saveField(bookId, field, value, cell) {
 
         if (data.success) {
             // Update the dataset to reflect new value
-            const datasetField = field === 'oclc_number' ? 'oclc' : field;
+            const datasetField = field === 'oclc_number' ? 'oclc' : (field === 'purchase_price' ? 'purchasePrice' : field);
             cell.closest('tr').dataset[datasetField] = value;
 
             // Show success feedback
@@ -500,7 +505,7 @@ function saveField(bookId, field, value, cell) {
             alert(`Error: ${data.error}`);
 
             // Revert to original value
-            const datasetField = field === 'oclc_number' ? 'oclc' : field;
+            const datasetField = field === 'oclc_number' ? 'oclc' : (field === 'purchase_price' ? 'purchasePrice' : field);
             const originalValue = cell.closest('tr').dataset[datasetField];
             cell.textContent = originalValue || '';
 
@@ -515,7 +520,7 @@ function saveField(bookId, field, value, cell) {
         alert('Error saving field');
 
         // Revert to original value
-        const datasetField = field === 'oclc_number' ? 'oclc' : field;
+        const datasetField = field === 'oclc_number' ? 'oclc' : (field === 'purchase_price' ? 'purchasePrice' : field);
         const originalValue = cell.closest('tr').dataset[datasetField];
         cell.textContent = originalValue || '';
 
