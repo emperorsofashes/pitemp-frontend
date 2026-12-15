@@ -49,7 +49,15 @@
         <strong>Bulk Edit Mode:</strong> Click on any field to edit it. Press Enter to save changes.
     </div>
 
-    <table class="table table-striped table-dark">
+    <style>
+        #books-table thead th {
+            position: sticky;
+            top: var(--header-height, 50px);
+            z-index: 10;
+            background-color: #212529;
+        }
+    </style>
+    <table id="books-table" class="table table-striped table-dark">
         <thead>
             <tr>
                 <th style="width: 50px;">Cover</th>
@@ -342,6 +350,11 @@ async function fetchSortedBooks(sortValue) {
 
 // Apply saved sorting on page load, or default if none saved
 document.addEventListener('DOMContentLoaded', function() {
+    const headerBar = document.querySelector('.header-bar');
+    if (headerBar) {
+        document.documentElement.style.setProperty('--header-height', headerBar.offsetHeight + 'px');
+    }
+
     const savedSort = localStorage.getItem('booksSort');
     const sortValue = savedSort || 'date_added_desc';
     document.getElementById('sort-select').value = sortValue;
