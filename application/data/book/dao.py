@@ -100,7 +100,7 @@ class BookDao:
         elif sort_by == "purchase_price":
             sort_field = "purchase_price"
 
-        query = self.books_collection.find().sort(sort_field, sort_order)
+        query = self.books_collection.find().sort([(sort_field, sort_order), ("title", 1)])
         if offset:
             query = query.skip(offset)
         if limit:
