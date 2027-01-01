@@ -9,9 +9,9 @@
     <h1>Bulk Edit Books</h1>
 
     {% if total_count is defined %}
-    <p class="mb-3">Total: {{ total_count }} books (showing {{ books|length }})</p>
+    <p id="total-count-display" class="mb-3">Total: {{ total_count }} books (showing {{ books|length }})</p>
     {% elif books %}
-    <p class="mb-3">Total: {{ books|length }} books</p>
+    <p id="total-count-display" class="mb-3">Total: {{ books|length }} books</p>
     {% endif %}
 
     <div class="mb-3 d-flex align-items-center flex-wrap">
@@ -144,10 +144,10 @@ function sortBooks(sortValue) {
     const rows = Array.from(tbody.querySelectorAll('tr'));
     
     rows.sort(function(a, b) {
-        const aTitle = a.dataset.title.toLowerCase();
-        const bTitle = b.dataset.title.toLowerCase();
-        const aAuthors = a.dataset.authors.toLowerCase();
-        const bAuthors = b.dataset.authors.toLowerCase();
+        const aTitle = (a.dataset.title || '').toLowerCase();
+        const bTitle = (b.dataset.title || '').toLowerCase();
+        const aAuthors = (a.dataset.authors || '').toLowerCase();
+        const bAuthors = (b.dataset.authors || '').toLowerCase();
         const aDatePublished = a.dataset.datePublished || '1970-01-01';
         const bDatePublished = b.dataset.datePublished || '1970-01-01';
         const aPageCount = parseInt(a.dataset.pageCount) || 0;
@@ -190,6 +190,16 @@ function sortBooks(sortValue) {
     rows.forEach(row => tbody.appendChild(row));
 }
 
+function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function createBookRow(book) {
     const datePublished = book.date_published ? new Date(book.date_published).toISOString().split('T')[0] : '';
     const dateAdded = book.date_added ? new Date(book.date_added).toISOString().split('T')[0] : '';
@@ -197,24 +207,30 @@ function createBookRow(book) {
     const purchasePrice = book.purchase_price != null ? book.purchase_price : '';
     
     const authors = book.authors && book.authors.length ? book.authors.join(', ') : '';
+    const title = escapeHtml(book.title);
+    const authorsEscaped = escapeHtml(authors);
+    const isbn = escapeHtml(book.isbn || '');
+    const oclc = escapeHtml(book.oclc_number || '');
+    const bookId = escapeHtml(book.id);
+    const thumbUrl = escapeHtml(book.thumb_url || '');
     
     const coverHtml = book.has_cover 
-        ? `<img src="${book.thumb_url}" alt="${book.title} thumbnail" class="rounded" style="max-height: 200px; max-width: 150px; object-fit: contain;" loading="lazy">`
+        ? `<img src="${thumbUrl}" alt="${title} thumbnail" class="rounded" style="max-height: 200px; max-width: 150px; object-fit: contain;" loading="lazy">`
         : '';
     
     const isbnHtml = book.isbn 
-        ? `<a href="https://openlibrary.org/isbn/${book.isbn}" target="_blank" style="color: #5BC0EB;">${book.isbn}</a>`
+        ? `<a href="https://openlibrary.org/isbn/${isbn}" target="_blank" style="color: #5BC0EB;">${isbn}</a>`
         : '';
     
     return `
-        <tr data-book-id="${book.id}" data-title="${book.title}" data-authors="${authors}" data-date-published="${datePublished}" data-page-count="${book.page_count || 0}" data-purchase-price="${book.purchase_price != null ? book.purchase_price : ''}" data-date-added="${dateAdded}" data-isbn="${book.isbn || ''}" data-oclc="${book.oclc_number || ''}">
+        <tr data-book-id="${bookId}" data-title="${title}" data-authors="${authorsEscaped}" data-date-published="${datePublished}" data-page-count="${book.page_count || 0}" data-purchase-price="${book.purchase_price != null ? book.purchase_price : ''}" data-date-added="${dateAdded}" data-isbn="${isbn}" data-oclc="${oclc}">
             <td class="text-center" style="vertical-align: middle;">
-                <a href="/books/${book.id}">
+                <a href="/books/${bookId}">
                     ${coverHtml}
                 </a>
             </td>
-            <td class="editable-cell" data-field="title">${book.title}</td>
-            <td class="editable-cell" data-field="authors">${authors}</td>
+            <td class="editable-cell" data-field="title">${title}</td>
+            <td class="editable-cell" data-field="authors">${authorsEscaped}</td>
             <td class="editable-cell" data-field="date_published">${datePublished}</td>
             <td class="editable-cell" data-field="page_count">${pageCount}</td>
             <td class="editable-cell" data-field="purchase_price">${purchasePrice}</td>
@@ -222,10 +238,10 @@ function createBookRow(book) {
             <td class="editable-cell" data-field="isbn">
                 ${isbnHtml}
             </td>
-            <td class="editable-cell" data-field="oclc_number">${book.oclc_number || ''}</td>
+            <td class="editable-cell" data-field="oclc_number">${oclc}</td>
             <td>
-                <a href="/books/edit/${book.id}" class="btn btn-warning btn-sm">Edit</a>
-                <form action="/books/delete/${book.id}" method="POST"
+                <a href="/books/edit/${bookId}" class="btn btn-warning btn-sm">Edit</a>
+                <form action="/books/delete/${bookId}" method="POST"
                       onsubmit="return confirm('Are you sure you want to delete this book?');" style="display: inline;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>
@@ -275,7 +291,7 @@ async function loadAllBooks() {
             window.history.replaceState({}, '', url);
 
             // Update total count display
-            const totalDisplay = document.querySelector('.mb-3');
+            const totalDisplay = document.getElementById('total-count-display');
             if (totalDisplay) {
                 totalDisplay.textContent = `Total: ${data.books.length} books`;
             }
@@ -315,7 +331,7 @@ async function fetchSortedBooks(sortValue) {
             });
 
             // Update total count display
-            const totalDisplay = document.querySelector('.mb-3');
+            const totalDisplay = document.getElementById('total-count-display');
             if (totalDisplay) {
                 const totalCount = data.total_count || data.books.length;
                 const showingCount = data.books.length;
@@ -356,8 +372,14 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     const savedSort = localStorage.getItem('booksSort');
-    const sortValue = savedSort || 'date_added_desc';
-    document.getElementById('sort-select').value = sortValue;
+    const sortSelect = document.getElementById('sort-select');
+    let sortValue = savedSort || 'date_added_desc';
+    sortSelect.value = sortValue;
+    // If the saved sort isn't an option on this page, fall back to default
+    if (sortSelect.value !== sortValue) {
+        sortValue = 'date_added_desc';
+        sortSelect.value = sortValue;
+    }
 
     // Check if URL has 'all=true' parameter
     const urlParams = new URLSearchParams(window.location.search);
@@ -384,7 +406,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
 
                     // Update total count display
-                    const totalDisplay = document.querySelector('.mb-3');
+                    const totalDisplay = document.getElementById('total-count-display');
                     if (totalDisplay) {
                         totalDisplay.textContent = `Total: ${data.books.length} books`;
                     }
@@ -456,8 +478,7 @@ document.addEventListener('blur', function(e) {
     const newValue = cell.textContent.trim();
 
     // Don't save if value hasn't changed
-    const datasetField = field === 'oclc_number' ? 'oclc' : (field === 'purchase_price' ? 'purchasePrice' : field);
-    const originalValue = cell.closest('tr').dataset[datasetField];
+    const originalValue = cell.closest('tr').dataset[datasetKeyForField(field)];
     if (newValue === originalValue || (newValue === '' && !originalValue)) return;
 
     saveField(bookId, field, newValue, cell);
@@ -473,6 +494,17 @@ document.addEventListener('keydown', function(e) {
         cell.blur();
     }
 }, true);
+
+function datasetKeyForField(field) {
+    const map = {
+        date_published: 'datePublished',
+        page_count: 'pageCount',
+        purchase_price: 'purchasePrice',
+        date_added: 'dateAdded',
+        oclc_number: 'oclc'
+    };
+    return map[field] || field;
+}
 
 function saveField(bookId, field, value, cell) {
     // Show saving indicator
@@ -504,8 +536,7 @@ function saveField(bookId, field, value, cell) {
 
         if (data.success) {
             // Update the dataset to reflect new value
-            const datasetField = field === 'oclc_number' ? 'oclc' : (field === 'purchase_price' ? 'purchasePrice' : field);
-            cell.closest('tr').dataset[datasetField] = value;
+            cell.closest('tr').dataset[datasetKeyForField(field)] = value;
 
             // Show success feedback
             cell.style.backgroundColor = '#155724';
@@ -518,8 +549,7 @@ function saveField(bookId, field, value, cell) {
             alert(`Error: ${data.error}`);
 
             // Revert to original value
-            const datasetField = field === 'oclc_number' ? 'oclc' : (field === 'purchase_price' ? 'purchasePrice' : field);
-            const originalValue = cell.closest('tr').dataset[datasetField];
+            const originalValue = cell.closest('tr').dataset[datasetKeyForField(field)];
             cell.textContent = originalValue || '';
 
             setTimeout(() => {
@@ -533,8 +563,7 @@ function saveField(bookId, field, value, cell) {
         alert('Error saving field');
 
         // Revert to original value
-        const datasetField = field === 'oclc_number' ? 'oclc' : (field === 'purchase_price' ? 'purchasePrice' : field);
-        const originalValue = cell.closest('tr').dataset[datasetField];
+        const originalValue = cell.closest('tr').dataset[datasetKeyForField(field)];
         cell.textContent = originalValue || '';
 
         setTimeout(() => {
